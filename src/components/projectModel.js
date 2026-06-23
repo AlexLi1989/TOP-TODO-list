@@ -1,5 +1,30 @@
 //factory to create projects
-// each project should have properties : title, description, dueDate, priority, notes, isComplete
+// each project should have properties :id, name, array for containing todo items
 //need to add methods for :
-// toggle complete status, edit notes, edit title, edit description,change due date, set priority, check overdue
-//delete todo is not responsibility of todoModel, should be inside projectModel
+// edit name, sorting items by due date, add todo,remove todo,get all todos
+export default function createProjectModel(name) {
+  const id = crypto.randomUUID(); // generate a unique ID for each project item
+  return {
+    id,
+    name,
+    todos: [],
+    editName(newName) {
+      this.name = newName;
+    },
+    sortTodoByDueDate() {
+      return this.todos.sort(
+        (a, b) => new Date(a.dueDate) - new Date(b.dueDate),
+      );
+    },
+    addTodo(todo) {
+      this.todos.push(todo);
+    },
+    removeTodo(todoId) {
+      const newTodos = this.todos.filter((item) => item.id !== todoId);
+      this.todos = newTodos;
+    },
+    getAllTodos() {
+      return this.todos;
+    },
+  };
+}
