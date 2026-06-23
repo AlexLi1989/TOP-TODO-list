@@ -1,0 +1,21 @@
+import createProjectModel from "./projectModel";
+//create a project list for containing all projects
+//it should have an array for projects
+//need to add methods for :
+// add project, remove project, get all projects
+export default function createProjectListModel() {
+  return {
+    projects: [],
+    addProject(name) {
+      const newProject = createProjectModel(name);
+      this.projects.push(newProject);
+    },
+    removeProject(projectId) {
+      const newProjects = this.projects.filter((item) => item.id !== projectId);
+      this.projects = newProjects;
+    },
+    getAllProjects() {
+      return this.projects;
+    },
+  };
+}
