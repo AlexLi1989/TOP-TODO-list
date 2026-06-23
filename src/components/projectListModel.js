@@ -2,7 +2,7 @@ import createProjectModel from "./projectModel";
 //create a project list for containing all projects
 //it should have an array for projects
 //need to add methods for :
-// add project, remove project, get all projects
+// add project, remove project, get all projects, get project by id
 export default function createProjectListModel() {
   return {
     projects: [],
