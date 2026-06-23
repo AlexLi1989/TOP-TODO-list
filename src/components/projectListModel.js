@@ -17,5 +17,9 @@ export default function createProjectListModel() {
     getAllProjects() {
       return this.projects;
     },
+    getProjectById(projectId) {
+      const project = this.projects.find((item) => item.id === projectId);
+      return project;
+    },
   };
 }

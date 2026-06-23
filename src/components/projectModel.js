@@ -26,5 +26,9 @@ export default function createProjectModel(name) {
     getAllTodos() {
       return this.todos;
     },
+    getTodoById(todoId) {
+      const todo = this.todos.find((item) => item.id === todoId);
+      return todo;
+    },
   };
 }
