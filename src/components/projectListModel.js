@@ -6,9 +6,13 @@ import createProjectModel from "./projectModel";
 export default function createProjectListModel() {
   return {
     projects: [],
-    addProject(name) {
-      const newProject = createProjectModel(name);
-      this.projects.push(newProject);
+    addProject(input) {
+      if (typeof input === "object") {
+        this.projects.push(input);
+      } else if (typeof input === "string") {
+        const newProject = createProjectModel(input);
+        this.projects.push(newProject);
+      }
     },
     removeProject(projectId) {
       const newProjects = this.projects.filter((item) => item.id !== projectId);

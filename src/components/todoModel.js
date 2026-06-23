@@ -11,9 +11,8 @@ export default function createTodoModel(
   priority,
   notes,
   isComplete = false,
+  id = crypto.randomUUID(), //give the todo an id if no old id is provided
 ) {
-  const id = crypto.randomUUID(); // generate a unique ID for each todo item
-
   return {
     id,
     title,

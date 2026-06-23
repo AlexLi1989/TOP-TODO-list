@@ -2,8 +2,10 @@
 // each project should have properties :id, name, array for containing todo items
 //need to add methods for :
 // edit name, sorting items by due date, add todo,remove todo,get all todos
-export default function createProjectModel(name) {
-  const id = crypto.randomUUID(); // generate a unique ID for each project item
+export default function createProjectModel(
+  name,
+  id = crypto.randomUUID(), // give the project an id if no old id is provided
+) {
   return {
     id,
     name,
