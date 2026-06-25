@@ -17,5 +17,41 @@
       <section id="overdue-todo"></section>
       <section id="completed-todo"></section>
     </main>
+    <!-- dialog for adding and editing new task -->
+    <dialog id="todo-dialog">
+      <form id="todo-form" method="dialog">
+        <h3 id="dialog-title">Add New Task</h3>
+        <!--hidden input field for id when editing existing todo -->
+        <input type="hidden" id="todo-id-input" />
+        <div>
+          <label for="todo-title-input">Title:</label>
+          <input type="text" id="todo-title-input" required />
+        </div>
+        <div>
+          <label for="todo-desc-input">Description:</label>
+          <textarea id="todo-desc-input"></textarea>
+        </div>
+        <div>
+          <label for="todo-date-input">Due Date:</label>
+          <input type="date" id="todo-date-input" required />
+        </div>
+        <div>
+          <label for="todo-priority-input">Priority:</label>
+          <select id="todo-priority-input">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+        <div>
+          <label for="todo-notes-input">Notes:</label>
+          <textarea id="todo-notes-input"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="cancel-form-btn">Cancel</button>
+          <button type="submit" id="submit-form-btn">Save</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

@@ -12,6 +12,18 @@ export default function screenController(projectList) {
   const completedTodo = document.querySelector("#completed-todo");
   let activeProjectId = null;
 
+  //modal related DOM
+  const todoDialog = document.querySelector("#todo-dialog");
+  const todoForm = document.querySelector("#todo-form");
+  const dialogTitle = document.querySelector("#dialog-title");
+  const todoIdInput = document.querySelector("#todo-id-input");
+  const todoTitleInput = document.querySelector("#todo-title-input");
+  const todoDescInput = document.querySelector("#todo-desc-input");
+  const todoDateInput = document.querySelector("#todo-date-input");
+  const todoPriorityInput = document.querySelector("#todo-priority-input");
+  const todoNotesInput = document.querySelector("#todo-notes-input");
+  const cancelFormBtn = document.querySelector("#cancel-form-btn");
+
   // screen renderer
   function render() {
     projectListContainer.innerHTML = ""; // clear the project list container
@@ -88,6 +100,20 @@ export default function screenController(projectList) {
       const todoText = document.createElement("span");
       todoText.classList.add("todo-text");
       todoText.textContent = todo.title;
+
+      //edit existing todo
+      todoText.addEventListener("click", () => {
+        todoIdInput.value = todo.id;
+        todoTitleInput.value = todo.title;
+        todoDescInput.value = todo.description || "";
+        todoDateInput.value = todo.dueDate || "";
+        todoPriorityInput.value = todo.priority || "Low";
+        todoNotesInput.value = todo.notes || "";
+        //change title of modal when editing
+        dialogTitle.textContent = "Edit Task";
+        todoDialog.showModal();
+      });
+
       //add delete todo button
       const deleteTodoBtn = document.createElement("button");
       deleteTodoBtn.classList.add("delete-todo-btn");
@@ -117,17 +143,14 @@ export default function screenController(projectList) {
 
     // add project button
     const addTaskButton = document.createElement("button");
-    addTaskButton.textContent = "Add Task";
     addTaskButton.classList.add("add-todo-button");
-    addTaskButton.textContent = "Add Task";
+    addTaskButton.textContent = "+ Add Task";
     addTaskButton.addEventListener("click", () => {
-      const name = prompt("Enter Task name");
-      if (name && name.trim() !== "") {
-        const newTodo = createTodoModel(name.trim());
-        activeProject.addTodo(newTodo);
-        render();
-        storageController().saveData(projectList);
-      }
+      todoForm.reset();
+      todoIdInput.value = "";
+      //change modal title when adding new todo
+      dialogTitle.textContent = "Add New Task";
+      todoDialog.showModal();
     });
     projectContainer.appendChild(addTaskButton);
   }
@@ -141,6 +164,46 @@ export default function screenController(projectList) {
         render();
         storageController().saveData(projectList);
       }
+    });
+    cancelFormBtn.addEventListener("click", () => {
+      todoDialog.close();
+    });
+    // modal submit event
+    todoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const currentActiveProject = projectList.getProjectById(activeProjectId);
+      if (!currentActiveProject) return;
+      const idValue = todoIdInput.value;
+      const titleValue = todoTitleInput.value.trim();
+      const descValue = todoDescInput.value.trim();
+      const dateValue = todoDateInput.value;
+      const priorityValue = todoPriorityInput.value;
+      const notesValue = todoNotesInput.value.trim();
+      if (idValue === "") {
+        // adding new todo
+        const newTodo = createTodoModel(
+          titleValue,
+          descValue,
+          dateValue,
+          priorityValue,
+          notesValue,
+        );
+        currentActiveProject.addTodo(newTodo);
+      } else {
+        // editing old todo
+        const existingTodo = currentActiveProject.getTodoById(idValue);
+        if (existingTodo) {
+          existingTodo.editTitle(titleValue);
+          existingTodo.editDescription(descValue);
+          existingTodo.editDueDate(dateValue);
+          existingTodo.setPriority(priorityValue);
+          existingTodo.editNotes(notesValue);
+        }
+      }
+
+      todoDialog.close();
+      render();
+      storageController().saveData(projectList);
     });
   }
 
