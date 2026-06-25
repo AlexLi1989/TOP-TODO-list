@@ -1,8 +1,8 @@
 //storage controller for saving data and retrieving data from local storage
 
-import createProjectListModel from "./projectListModel";
-import createProjectModel from "./projectModel";
-import createTodoModel from "./todoModel";
+import createProjectListModel from "./projectListModel.js";
+import createProjectModel from "./projectModel.js";
+import createTodoModel from "./todoModel.js";
 
 export default function storageController() {
   return {

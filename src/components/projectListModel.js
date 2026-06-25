@@ -1,4 +1,4 @@
-import createProjectModel from "./projectModel";
+import createProjectModel from "./projectModel.js";
 //create a project list for containing all projects
 //it should have an array for projects
 //need to add methods for :

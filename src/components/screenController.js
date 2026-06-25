@@ -1,5 +1,5 @@
-import createProjectModel from "./projectModel";
-import createTodoModel from "./todoModel";
+import createProjectModel from "./projectModel.js";
+import createTodoModel from "./todoModel.js";
 import storageController from "./storageController.js";
 
 //screen controller for DOM related rendering
@@ -97,6 +97,9 @@ export default function screenController(projectList) {
         render();
         storageController().saveData(projectList);
       });
+
+      const textContainer = document.createElement("div");
+      textContainer.classList.add("todo-text-container");
       const todoText = document.createElement("span");
       todoText.classList.add("todo-text");
       todoText.textContent = todo.title;
@@ -114,6 +117,23 @@ export default function screenController(projectList) {
         todoDialog.showModal();
       });
 
+      if (todo.description && todo.description.trim() !== "") {
+        const descText = document.createElement("span");
+        descText.classList.add("todo-desc");
+
+        const words = todo.description.split(" ");
+        if (words.length > 15) {
+          descText.textContent = words.slice(0, 15).join(" ") + "...";
+        } else {
+          descText.textContent = todo.description;
+        }
+
+        textContainer.appendChild(todoText);
+        textContainer.appendChild(descText);
+      } else {
+        textContainer.appendChild(todoText);
+      }
+
       //add delete todo button
       const deleteTodoBtn = document.createElement("button");
       deleteTodoBtn.classList.add("delete-todo-btn");
@@ -123,9 +143,11 @@ export default function screenController(projectList) {
         render();
         storageController().saveData(projectList);
       });
+
       listItem.appendChild(checkbox);
-      listItem.appendChild(todoText);
+      listItem.appendChild(textContainer);
       listItem.appendChild(deleteTodoBtn);
+
       //render completed and overdue todos
       if (todo.isComplete) {
         listItem.classList.add("completed-todo");
@@ -137,11 +159,28 @@ export default function screenController(projectList) {
         todoList.appendChild(listItem);
       }
     });
-    projectContainer.appendChild(todoList);
-    completedTodo.appendChild(completedTodoList);
-    overdueTodo.appendChild(overdueTodoList);
 
-    // add project button
+    projectContainer.appendChild(todoList);
+
+    if (overdueTodoList.children.length > 0) {
+      const overdueTitle = document.createElement("h3");
+      overdueTitle.classList.add("section-badge", "badge-overdue");
+      overdueTitle.textContent = "⚠️ Overdue Tasks";
+
+      overdueTodo.appendChild(overdueTitle);
+      overdueTodo.appendChild(overdueTodoList);
+    }
+
+    if (completedTodoList.children.length > 0) {
+      const completedTitle = document.createElement("h3");
+      completedTitle.classList.add("section-badge", "badge-completed");
+      completedTitle.textContent = "✓ Completed Tasks";
+
+      completedTodo.appendChild(completedTitle);
+      completedTodo.appendChild(completedTodoList);
+    }
+
+    // add task button
     const addTaskButton = document.createElement("button");
     addTaskButton.classList.add("add-todo-button");
     addTaskButton.textContent = "+ Add Task";
@@ -155,7 +194,7 @@ export default function screenController(projectList) {
     projectContainer.appendChild(addTaskButton);
   }
 
-  // event listener
+  // event text-container
   function initEventListeners() {
     addProjectButton.addEventListener("click", () => {
       const name = prompt("Enter project name");
@@ -173,12 +212,14 @@ export default function screenController(projectList) {
       e.preventDefault();
       const currentActiveProject = projectList.getProjectById(activeProjectId);
       if (!currentActiveProject) return;
+
       const idValue = todoIdInput.value;
       const titleValue = todoTitleInput.value.trim();
       const descValue = todoDescInput.value.trim();
       const dateValue = todoDateInput.value;
       const priorityValue = todoPriorityInput.value;
       const notesValue = todoNotesInput.value.trim();
+
       if (idValue === "") {
         // adding new todo
         const newTodo = createTodoModel(

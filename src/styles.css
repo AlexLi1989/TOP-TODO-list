@@ -1,10 +1,9 @@
-
 :root {
   --bg-primary: #f8fafc;
   --bg-sidebar: #ffffff;
   --text-main: #1e293b;
   --text-muted: #64748b;
-  --accent-color: #4f46e5; /* 現代皇家藍 */
+  --accent-color: #4f46e5;
   --accent-hover: #4338ca;
   --border-color: #e2e8f0;
   --danger-color: #ef4444;
@@ -43,7 +42,6 @@ button {
   transition: var(--transition);
 }
 
-
 header {
   background-color: #ffffff;
   padding: 16px 24px;
@@ -60,11 +58,10 @@ header h1 {
 main {
   flex: 1;
   display: grid;
-  grid-template-columns: 260px 1fr; /* 左側固定 260px，右側滿版 */
+  grid-template-columns: 260px 1fr;
   height: calc(100vh - 53px);
   overflow: hidden;
 }
-
 
 aside {
   background-color: var(--bg-sidebar);
@@ -95,7 +92,6 @@ aside h2 {
   background-color: var(--accent-hover);
 }
 
-
 #project-list {
   overflow-y: auto;
   flex: 1;
@@ -115,7 +111,6 @@ aside h2 {
 #project-list li:hover {
   background-color: var(--bg-primary);
 }
-
 
 #project-list li.active {
   background-color: #eef2ff;
@@ -154,7 +149,6 @@ aside h2 {
   font-weight: 700;
 }
 
-/* Todo 列表 */
 .todo-list, .completed-todo-list, .overdue-todo-list {
   display: flex;
   flex-direction: column;
@@ -186,8 +180,16 @@ aside h2 {
   cursor: pointer;
 }
 
-.todo-text {
+.todo-text-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   flex: 1;
+  overflow: hidden;
+}
+
+.todo-text {
+  font-weight: 600;
   font-size: 15px;
   cursor: pointer;
 }
@@ -195,6 +197,13 @@ aside h2 {
 .todo-text:hover {
   color: var(--accent-color);
   text-decoration: underline;
+}
+
+.todo-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  word-break: break-word;
 }
 
 .delete-todo-btn {
@@ -223,6 +232,10 @@ aside h2 {
   text-decoration: line-through;
   color: var(--text-muted);
 }
+#completed-todo .todo-desc {
+  text-decoration: none;
+  opacity: 0.6;
+}
 
 .add-todo-button {
   background-color: #ffffff;
@@ -241,6 +254,34 @@ aside h2 {
   background-color: #eef2ff;
 }
 
+.section-badge {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 6px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.badge-overdue {
+  background-color: #fef2f2;
+  color: var(--danger-color);
+  border: 1px solid #fca5a5;
+}
+
+.badge-completed {
+  background-color: #f0fdf4;
+  color: var(--success-color);
+  border: 1px solid #86efac;
+}
+
+#overdue-todo, #completed-todo {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
 
 dialog {
   border: none;
@@ -255,7 +296,7 @@ dialog {
 
 dialog::backdrop {
   background-color: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(4px); /* 毛玻璃 */
+  backdrop-filter: blur(4px);
   animation: backdropFadeIn 0.25s ease-out;
 }
 
@@ -339,7 +380,6 @@ dialog::backdrop {
 #submit-form-btn:hover {
   background-color: var(--accent-hover);
 }
-
 
 @keyframes fadeIn {
   from { opacity: 0; transform: scale(0.95) translateY(10px); }
