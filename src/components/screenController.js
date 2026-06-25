@@ -1,4 +1,6 @@
 import createProjectModel from "./projectModel";
+import createTodoModel from "./todoModel";
+import storageController from "./storageController.js";
 
 //screen controller for DOM related rendering
 export default function screenController(projectList) {
@@ -8,17 +10,126 @@ export default function screenController(projectList) {
   const projectContainer = document.querySelector("#project-container");
   const overdueTodo = document.querySelector("#overdue-todo");
   const completedTodo = document.querySelector("#completed-todo");
+  let activeProjectId = null;
 
   // screen renderer
   function render() {
     projectListContainer.innerHTML = ""; // clear the project list container
+    if (activeProjectId === null && projectList.getAllProjects().length > 0) {
+      activeProjectId = projectList.getAllProjects()[0].id; // set the active project id to the first project in the list when user enter the site
+    }
+    // render the project list
     projectList.getAllProjects().forEach((project) => {
       const listItem = document.createElement("li");
       const projectName = document.createElement("span");
+      const deleteProjectBtn = document.createElement("button"); //add delete project button
+      listItem.dataset.id = project.id;
+      if (project.id === activeProjectId) {
+        listItem.classList.add("active");
+      }
+      listItem.addEventListener("click", () => {
+        activeProjectId = project.id;
+        render();
+      });
+      projectName.classList.add("project-name");
       projectName.textContent = project.name;
+      deleteProjectBtn.classList.add("delete-project-btn");
+      deleteProjectBtn.textContent = "🗑️";
+
+      //delete project function
+      deleteProjectBtn.addEventListener("click", (e) => {
+        e.stopPropagation(); // stop event bubbling to parent li
+        if (project.id === activeProjectId) {
+          activeProjectId = null;
+        }
+        projectList.removeProject(project.id);
+        render();
+        storageController().saveData(projectList);
+      });
       listItem.appendChild(projectName);
+      listItem.appendChild(deleteProjectBtn);
       projectListContainer.appendChild(listItem);
     });
+
+    // render the active project
+    projectContainer.innerHTML = "";
+    overdueTodo.innerHTML = "";
+    completedTodo.innerHTML = ""; // clear all containers
+
+    const activeProject = projectList.getProjectById(activeProjectId);
+    if (!activeProject) {
+      return;
+    }
+    const projectTitle = document.createElement("h2");
+    projectTitle.classList.add("project-title");
+    projectTitle.textContent = activeProject.name;
+    projectContainer.appendChild(projectTitle);
+
+    // render todos list
+    const todoList = document.createElement("ul");
+    const completedTodoList = document.createElement("ul");
+    const overdueTodoList = document.createElement("ul");
+    todoList.classList.add("todo-list");
+
+    //create each todo as "li" item
+    activeProject.todos.forEach((todo) => {
+      const listItem = document.createElement("li");
+      listItem.classList.add("todo-item");
+
+      //checkbox for completion
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = todo.isComplete;
+      checkbox.addEventListener("change", () => {
+        todo.toggleCompleteStatus();
+        render();
+        storageController().saveData(projectList);
+      });
+      const todoText = document.createElement("span");
+      todoText.classList.add("todo-text");
+      todoText.textContent = todo.title;
+      //add delete todo button
+      const deleteTodoBtn = document.createElement("button");
+      deleteTodoBtn.classList.add("delete-todo-btn");
+      deleteTodoBtn.textContent = "❌";
+      deleteTodoBtn.addEventListener("click", () => {
+        activeProject.removeTodo(todo.id);
+        render();
+        storageController().saveData(projectList);
+      });
+      listItem.appendChild(checkbox);
+      listItem.appendChild(todoText);
+      listItem.appendChild(deleteTodoBtn);
+      //render completed and overdue todos
+      if (todo.isComplete) {
+        listItem.classList.add("completed-todo");
+        completedTodoList.appendChild(listItem);
+      } else if (todo.checkOverdue()) {
+        listItem.classList.add("overdue-item");
+        overdueTodoList.appendChild(listItem);
+      } else {
+        todoList.appendChild(listItem);
+      }
+    });
+    projectContainer.appendChild(todoList);
+    completedTodo.appendChild(completedTodoList);
+    overdueTodo.appendChild(overdueTodoList);
+
+    // add project button
+    const addTaskButton = document.createElement("button");
+    addTaskButton.textContent = "Add Task";
+    addTaskButton.classList.add("add-todo-button");
+    addTaskButton.textContent = "Add Task";
+    addTaskButton.addEventListener("click", () => {
+      const name = prompt("Enter Task name");
+      if (name && name.trim() !== "") {
+        const newTodo = createTodoModel(name.trim());
+        activeProject.addTodo(newTodo);
+        render();
+        storageController().saveData(projectList);
+      }
+    });
+    projectContainer.appendChild(addTaskButton);
   }
 
   // event listener
@@ -28,18 +139,19 @@ export default function screenController(projectList) {
       if (name && name.trim() !== "") {
         projectList.addProject(name.trim());
         render();
+        storageController().saveData(projectList);
       }
     });
-
-    // initialize
-    function init() {
-      initEventListeners();
-      render();
-    }
-
-    init();
-
-    // a return for index.js
-    return {};
   }
+
+  // initialize
+  function init() {
+    initEventListeners();
+    render();
+  }
+
+  init();
+
+  // a return for index.js
+  return {};
 }
